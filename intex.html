@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patika Kalp 🐾 — İki Kaçan Kedinin Aşk Oyunu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ff8fb2; --peach:#ffb28f; --ink:#6b4a52; --soft:#a97b8a;
+  --card:#fffdf9; --border:#ffd9e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Fredoka','Comic Sans MS','Segoe UI',sans-serif;
+  color:var(--ink); min-height:100vh; overflow-x:hidden;
+}
+.bggrad{position:fixed;inset:0;z-index:-2;
+  background:linear-gradient(120deg,#fff3e8,#ffe4f0,#e8f1ff,#fff3e8);
+  background-size:300% 300%; animation:bgshift 26s ease infinite;}
+@keyframes bgshift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.p{position:fixed;bottom:-34px;animation:rise linear forwards;opacity:.85}
+@keyframes rise{to{transform:translateY(-108vh) rotate(35deg);opacity:0}}
+.b{position:fixed;z-index:50;font-size:20px;animation:burst .85s ease-out forwards;pointer-events:none}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.3) rotate(25deg);opacity:0}}
+
+#muteBtn{position:fixed;top:14px;right:14px;z-index:60;background:#fff;border:2.5px solid var(--border);
+  border-radius:999px;width:48px;height:48px;font-size:20px;cursor:pointer;box-shadow:0 4px 0 #f3b9cd}
+
+main{max-width:760px;margin:0 auto;padding:26px 14px 60px;position:relative;z-index:2}
+.screen{display:none}
+.screen.on{display:block;animation:fadeUp .5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:3px solid var(--border);border-radius:28px;padding:26px 24px;
+  box-shadow:0 12px 34px rgba(255,143,178,.18)}
+.center{text-align:center}
+.hidden{display:none!important}
+
+h1.logo{font-size:clamp(2rem,7vw,3rem);letter-spacing:1px;color:#e56a95;
+  text-shadow:0 3px 0 #ffd0e2;animation:floaty 3.4s ease-in-out infinite;margin:10px 0 4px}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+.tag{color:var(--soft);margin-bottom:8px}
+.plays{font-size:.95rem;color:#d98aa8;margin-bottom:14px;min-height:1.2em}
+
+.titlecats{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-bottom:4px}
+.heartmid{font-size:2rem;animation:floaty 2.6s ease-in-out infinite;margin-bottom:34px}
+
+.names{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0 18px}
+.names label{display:flex;flex-direction:column;gap:5px;font-size:.9rem;color:var(--soft)}
+.names input{border:2.5px solid var(--border);border-radius:14px;padding:10px 14px;font-family:inherit;
+  font-size:1rem;color:var(--ink);background:#fff;text-align:center;width:150px;outline:none}
+.names input:focus{border-color:var(--pink)}
+
+.btn{background:linear-gradient(135deg,#ff9fbe,#ffb88f);color:#fff;border:none;border-radius:999px;
+  padding:14px 30px;font-family:inherit;font-size:1.08rem;font-weight:600;cursor:pointer;
+  box-shadow:0 6px 0 #e56a95;transition:.15s;letter-spacing:.4px}
+.btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #e56a95}
+.btn.ghost{background:#fff;color:#e56a95;border:2.5px solid #ffb6cf;box-shadow:0 5px 0 #ffd0e2}
+.btn.small{padding:10px 20px;font-size:.95rem}
+.hint{font-size:.85rem;color:#caa0ae;margin-top:14px}
+
+/* ---------- kediler ---------- */
+.catwrap{position:relative;width:168px;cursor:pointer}
+.catwrap .cat{width:100%;height:auto;overflow:visible;display:block}
+.minicat{width:104px;display:inline-block}
+.minicat svg{width:100%;display:block;overflow:visible}
+.flip svg{transform:scaleX(-1)}
+.tail{transform-box:fill-box;transform-origin:left bottom;animation:wag 1.7s ease-in-out infinite}
+@keyframes wag{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(11deg)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.eye-happy,.eye-sad{display:none}
+.catwrap.m-good .eye-open,.minicat.m-good .eye-open{display:none}
+.catwrap.m-good .eye-happy,.minicat.m-good .eye-happy{display:block}
+.catwrap.m-bad .eye-open,.minicat.m-bad .eye-open{display:none}
+.catwrap.m-bad .eye-sad,.minicat.m-bad .eye-sad{display:block}
+.catwrap.m-good .cat{animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.squish{animation:squish .35s ease}
+@keyframes squish{40%{transform:scale(1.08,.9)}}
+.nametag{text-align:center;background:#fff;border:2px solid var(--border);border-radius:999px;
+  padding:3px 12px;font-size:.85rem;width:max-content;margin:4px auto 0;box-shadow:0 3px 0 #ffe4ef}
+.bubble{position:absolute;top:-16px;left:50%;transform:translateX(-50%) translateY(8px);background:#fff;
+  border:2.5px solid var(--border);border-radius:16px;padding:5px 12px;font-size:1.05rem;white-space:nowrap;
+  opacity:0;transition:.3s;z-index:5;box-shadow:0 4px 0 #ffe4ef}
+.bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- sahne ---------- */
+.stage{position:relative;height:250px;display:flex;align-items:flex-end;justify-content:center;
+  gap:var(--gap,80px);padding:14px;transition:gap .9s ease;border-radius:22px;overflow:hidden}
+.stage.close{--gap:10px}
+.stage.far{--gap:min(120px,16vw)}
+.stage.mid{--gap:60px}
+.stage.soft{background:linear-gradient(#fff8f0,#ffeff5)}
+.stage.nightbg{background:linear-gradient(#3a3d68,#7a5d92)}
+
+/* hikaye sahneleri */
+.stage.story{background:linear-gradient(#fff8ee,#ffeef4)}
+.sun{position:absolute;top:14px;right:20px;font-size:44px;animation:sunspin 14s linear infinite}
+@keyframes sunspin{to{transform:rotate(360deg)}}
+.bld{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:180px;height:110px;
+  background:#ffd9c2;border:3px solid #f3ab8b;border-radius:14px 14px 6px 6px}
+.bld::before{content:'🚩';position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-size:24px}
+.sign{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fff;border:2.5px solid #f3ab8b;
+  border-radius:999px;padding:2px 16px;font-weight:700;color:#d97c55;font-size:1.3rem}
+.wins{position:absolute;bottom:12px;left:14px;right:14px;height:34px;border-radius:6px;
+  background:repeating-linear-gradient(90deg,#a8d8ea 0 22px,#ffd9c2 22px 34px)}
+.catrow{display:flex;gap:26px;align-items:flex-end;margin-bottom:6px;z-index:2}
+.b1{animation:bounceK 1.6s ease-in-out infinite}
+.b2{animation:bounceK 1.6s .5s ease-in-out infinite}
+@keyframes bounceK{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+.part{justify-content:space-between;padding:14px 30px}
+.gradcap{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:40px}
+.pc.left{animation:walkL 4.5s ease forwards}
+.pc.right{animation:walkR 4.5s ease forwards}
+@keyframes walkL{to{transform:translateX(-70px);opacity:.25}}
+@keyframes walkR{to{transform:translateX(70px);opacity:.25}}
+.mc.left{animation:meetL 2.6s ease forwards}
+.mc.right{animation:meetR 2.6s ease forwards}
+@keyframes meetL{from{transform:translateX(-80px)}to{transform:translateX(0)}}
+@keyframes meetR{from{transform:translateX(80px)}to{transform:translateX(0)}}
+.bigheart{position:absolute;top:24px;left:50%;transform:translateX(-50%) scale(0);font-size:52px;
+  animation:heartpop .7s 2.4s ease forwards}
+@keyframes heartpop{70%{transform:translateX(-50%) scale(1.35)}100%{transform:translateX(-50%) scale(1)}}
+.night{background:linear-gradient(#2e3157,#6a5585)}
+.tw{position:absolute;color:#fff8d9;animation:twinkle 2.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+.t1{top:18px;left:15%}.t2{top:44px;left:60%;animation-delay:.6s}.t3{top:20px;left:82%;animation-delay:1.1s}
+.moon{position:absolute;top:12px;right:22px;font-size:40px}
+.heartline{position:absolute;inset:0;width:100%;height:100%}
+.heartline path{animation:dashmove 3s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-56}}
+.hill{position:absolute;bottom:-46px;width:250px;height:130px;background:#4c4370;border-radius:50% 50% 0 0}
+.hill.hl{left:-40px}.hill.hr{right:-40px;background:#584d80}
+.hill .minicat{position:absolute;top:-76px;left:50%;transform:translateX(-50%)}
+.finprops{position:absolute;top:12px;font-size:40px;animation:floaty 3s ease-in-out infinite}
+.rainbow{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:44px;opacity:0;
+  animation:rainbow 1.2s 1s ease forwards}
+@keyframes rainbow{to{opacity:1}}
+.pawtrail{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:15px;letter-spacing:14px;opacity:.7}
+
+/* ---------- HUD ---------- */
+.hud{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.meter{display:flex;align-items:center;gap:9px;position:relative}
+.mico{font-size:1.2rem}
+.track{flex:1;height:17px;background:#ffeef5;border-radius:99px;overflow:hidden;border:2px solid #ffd0e2}
+.fill{height:100%;border-radius:99px;transition:width .65s cubic-bezier(.34,1.56,.64,1)}
+.fill.bag{background:linear-gradient(90deg,#ff9fbe,#ff5f8f)}
+.fill.alan{background:linear-gradient(90deg,#b3c9ff,#8fa6ff)}
+.mval{width:34px;font-weight:600;font-size:.9rem;text-align:right}
+.fdelta{position:absolute;right:40px;top:-8px;font-weight:700;font-size:.9rem;animation:dRise 1.1s ease forwards;pointer-events:none}
+@keyframes dRise{to{transform:translateY(-26px);opacity:0}}
+
+/* ---------- metin & seçimler ---------- */
+.scenetitle{font-size:1.25rem;color:#e56a95;margin-bottom:10px}
+.storytext,.scenetext{background:#fff6fa;border-radius:18px;padding:14px 16px;min-height:76px;
+  font-size:1.03rem;line-height:1.5;cursor:pointer;border:2px dashed #ffd0e2}
+.choice{display:block;width:100%;text-align:left;background:#fff;border:2.5px solid #ffd0e2;border-radius:18px;
+  padding:13px 16px;margin:10px 0;cursor:pointer;font-family:inherit;font-size:1rem;color:var(--ink);transition:.15s}
+.choice:hover:not(:disabled){border-color:var(--pink);transform:translateX(5px);background:#fff8fb}
+.choice:disabled{opacity:.55;cursor:default}
+.cemo{margin-right:6px}
+.react{background:#fff4f8;border:2.5px dashed #ffb6cf;border-radius:18px;padding:14px 16px;margin-top:14px;
+  animation:fadeUp .4s ease;line-height:1.5}
+.rlabel{font-weight:600;color:#e56a95;font-size:.9rem;margin-bottom:5px}
+.nextrow{text-align:center;margin-top:16px}
+.whotag{display:inline-block;background:#ffe9f2;border-radius:999px;padding:3px 14px;font-size:.85rem;
+  color:#d9719a;margin:10px 0 6px}
+
+/* ---------- son & ihtiyaç ---------- */
+.endtitle{font-size:1.5rem;color:#e56a95;text-align:center;margin-bottom:10px}
+.quote{background:linear-gradient(135deg,#fff0f5,#eef4ff);border:3px solid #ffc9dd;border-radius:20px;
+  padding:16px;font-size:1.08rem;text-align:center;line-height:1.55;margin-top:14px}
+.qlabel{text-align:center;color:#d9719a;font-weight:600;margin-top:16px;font-size:.95rem}
+.task{display:block;margin:12px auto 0;background:#fff3e6;border:2px solid #ffcf9f;border-radius:999px;
+  padding:6px 18px;font-size:.92rem;color:#c9853f;width:max-content;max-width:100%}
+.recap{margin-top:16px;background:#fff;border:2px solid #ffe4ef;border-radius:16px;padding:12px 14px}
+.recap h3{font-size:1rem;color:#e56a95;margin-bottom:8px}
+.recap li{list-style:none;font-size:.92rem;padding:5px 0;border-bottom:1.5px dashed #ffe4ef;line-height:1.4}
+.recap li:last-child{border:none}
+.saybox{background:#fff;border:3px solid var(--border);border-radius:20px;padding:16px;min-height:64px;
+  font-size:1.05rem;line-height:1.55;margin-top:14px}
+.needbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.needbtn{background:#fff;border:2.5px solid #ffd0e2;border-radius:18px;padding:12px 16px;font-family:inherit;
+  font-size:1rem;color:var(--ink);cursor:pointer;transition:.15s}
+.needbtn:hover{border-color:var(--pink);transform:translateY(-3px) rotate(-1deg);background:#fff8fb}
+textarea{width:100%;border:2.5px solid var(--border);border-radius:16px;padding:12px;font-family:inherit;
+  font-size:1rem;color:var(--ink);margin-top:14px;resize:vertical;min-height:60px;outline:none}
+textarea:focus{border-color:var(--pink)}
+.afterrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.footer{text-align:center;color:#caa0ae;font-size:.85rem;margin-top:26px}
+@media(max-width:560px){
+  .catwrap{width:118px}.minicat{width:78px}
+  .stage{height:200px}
+  .card{padding:20px 14px}
+  .hill .minicat{top:-58px}
+}
+</style>
+</head>
+<body>
+<div class="bggrad"></div>
+<div id="fx"></div>
+<button id="muteBtn" title="ses aç/kapat">🔊</button>
+
+<main>
+  <!-- BAŞLANGIÇ -->
+  <section class="screen on" id="scr-title">
+    <div class="card center">
+      <div class="titlecats">
+        <div class="catwrap pettable" style="width:120px" id="titleCatMe"></div>
+        <div class="heartmid">💞</div>
+        <div class="catwrap pettable flip" style="width:120px" id="titleCatYou"></div>
+      </div>
+      <h1 class="logo">PATİKA KALP</h1>
+      <p class="tag">İki kaçan kedinin aşk hikayesi · Adana'dan dünyaya 🐾</p>
+      <p class="plays" id="playsLine"></p>
+      <div class="names">
+        <label>Senin kedi adın<input id="nameMe" maxlength="12" value="Mırmır"></label>
+        <label>Onun kedi adı<input id="nameYou" maxlength="12" value="Sapsım"></label>
+      </div>
+      <button class="btn" id="btnStart">Oyuna Başla 🐾</button>
+      <p class="hint">İpucu: kedilere tıklarsan mırıl mırıl yaparlar 😸</p>
+    </div>
+  </section>
+
+  <!-- HİKAYE -->
+  <section class="screen" id="scr-story">
+    <div class="card">
+      <div id="storyStage"></div>
+      <p class="whotag">📖 Patili Anlatıcı</p>
+      <div class="storytext" id="storyText"></div>
+      <div class="nextrow"><button class="btn" id="btnStoryNext">Devam 🐾</button></div>
+    </div>
+  </section>
+
+  <!-- KURALLAR -->
+  <section class="screen" id="scr-rules">
+    <div class="card">
+      <h2 class="endtitle">Nasıl Oynanır? 🎭</h2>
+      <div class="hud" style="margin-top:6px">
+        <div class="meter"><span class="mico">💞</span><div class="track"><div class="fill bag" style="width:50%"></div></div><span class="mval">50</span></div>
+        <div class="meter"><span class="mico">🌙</span><div class="track"><div class="fill alan" style="width:50%"></div></div><span class="mval">50</span></div>
+      </div>
+      <p class="scenetext" style="cursor:default">
+        💞 <b>BAĞ</b> — kurduğun cümlelerle, paylaştığın anlarla dolar. Sen cümle kurmayı seven kedisin; bu senin süper gücün.<br><br>
+        🌙 <b>ALAN</b> — tanıdığın nefesle, güvendiğin boşlukla dolar. Özgürlüğüne düşkün kedi için bu da bir sevgi biçimi.<br><br>
+        İkiniz de kaçıngan bağlanan kedilersiniz: hem yakınlaşmak hem kaçmak istersiniz. Oyunun sırrı şu —
+        <b>kaçarken "döneceğim" demek, severken "nefes al" diyebilmek.</b><br><br>
+        Her perdede bir seçim yapacaksın. Seçimlerin iki ölçüyü de etkileyecek ve patikanız bir sonuca varacak...
+      </p>
+      <div class="nextrow"><button class="btn" id="btnRulesGo">Perde Açılsın 🎭</button></div>
+    </div>
+  </section>
+
+  <!-- OYUN -->
+  <section class="screen" id="scr-game">
+    <div class="card">
+      <div class="hud">
+        <div class="meter" id="mBag"><span class="mico">💞</span><div class="track"><div class="fill bag" id="fillBag"></div></div><span class="mval" id="valBag">50</span></div>
+        <div class="meter" id="mAlan"><span class="mico">🌙</span><div class="track"><div class="fill alan" id="fillAlan"></div></div><span class="mval" id="valAlan">50</span></div>
+      </div>
+      <h2 class="scenetitle" id="sceneTitle"></h2>
+      <div class="stage soft" id="sceneStage">
+        <div class="catwrap pettable" id="wrapMe">
+          <div class="bubble" id="bubMe"></div>
+          <div id="catMe"></div>
+          <div class="nametag" id="tagMe">Sen</div>
+        </div>
+        <div class="catwrap pettable flip" id="wrapYou">
+          <div class="bubble" id="bubYou"></div>
+          <div id="catYou"></div>
+          <div class="nametag" id="tagYou">Aşkım</div>
+        </div>
+      </div>
+      <p class="whotag">📖 Patili Anlatıcı</p>
+      <div class="scenetext" id="sceneText"></div>
+      <div id="choices"></div>
+      <div class="react hidden" id="reaction"></div>
+      <div class="nextrow"><button class="btn hidden" id="btnNext">Devam 🐾</button></div>
+    </div>
+  </section>
+
+  <!-- SON -->
+  <section class="screen" id="scr-end">
+    <div class="card">
+      <div class="stage soft" id="endStage"></div>
+      <h2 class="endtitle" id="endTitle"></h2>
+      <div class="scenetext" id="endText" style="cursor:default"></div>
+      <p class="qlabel">💌 Şu an duyman gereken cümle:</p>
+      <div class="quote" id="endQuote"></div>
+      <span class="task" id="endTask"></span>
+      <div class="recap"><h3>🐾 Seçtiğin Patika</h3><ul id="endRecap"></ul></div>
+      <div class="nextrow"><button class="btn" id="btnNeed">Kalbim Şu An Ne İstiyor? 💗</button></div>
+    </div>
+  </section>
+
+  <!-- İHTİYAÇ -->
+  <section class="screen" id="scr-need">
+    <div class="card">
+      <h2 class="endtitle">Peki şu an kalbin ne diyor? 🫶</h2>
+      <div class="stage soft mid" id="needStage">
+        <div class="catwrap pettable" id="needMe">
+          <div id="needCatMe"></div>
+          <div class="nametag" id="tagMe2">Sen</div>
+        </div>
+        <div class="catwrap pettable flip" id="needYou">
+          <div class="bubble" id="bubNeed">💗</div>
+          <div id="needCatYou"></div>
+          <div class="nametag" id="tagYou2">Aşkım</div>
+        </div>
+      </div>
+      <div class="needbtns" id="needBtns"></div>
+      <div class="hidden" id="needAnswer">
+        <p class="whotag" id="needWho"></p>
+        <div class="saybox" id="needMsg"></div>
+        <div class="hidden" id="afterNeed">
+          <textarea id="noteBox" placeholder="İstersen kendi cümleni de ekle, mesaja katılır... 🐾"></textarea>
+          <div class="afterrow">
+            <button class="btn" id="btnCopy">Mesajı Kopyala 💌</button>
+            <button class="btn ghost" id="btnAgain">Baştan Oyna 🔄</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="footer">Patika Kalp · sizin için, sevgiyle 🐾 · Adana'dan dünyaya</p>
+  </section>
+</main>
+
+<script>
+/* ================= SES (Web Audio) ================= */
+let AC=null, muted=false;
+function ctx(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume(); return AC; }
+function tone(f,dur,type,vol,delay,f2){
+  if(muted)return;
+  try{
+    const c=ctx(),t=c.currentTime+(delay||0);
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+    if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol||.12,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.08);
+  }catch(e){}
+}
+function sClick(){tone(700,.05,'triangle',.06)}
+function sHeart(){[523,659,784].forEach((f,i)=>tone(f,.15,'sine',.09,i*.09))}
+function sSad(){tone(440,.28,'triangle',.09,0,330);tone(330,.34,'triangle',.08,.26,262)}
+function sWhoosh(){tone(220,.22,'sine',.07,0,70)}
+function sWin(){[523,659,784,1046].forEach((f,i)=>tone(f,.17,'triangle',.1,i*.11))}
+function sMeow(){
+  if(muted)return;
+  try{
+    const c=ctx(),t=c.currentTime;
+    const o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
+    o.type='sawtooth'; lp.type='lowpass'; lp.frequency.value=1400; lp.Q.value=2;
+    o.frequency.setValueAtTime(420,t);
+    o.frequency.linearRampToValueAtTime(790,t+.09);
+    o.frequency.linearRampToValueAtTime(520,t+.22);
+    o.frequency.linearRampToValueAtTime(295,t+.4);
+    const lfo=c.createOscillator(),lg=c.createGain();
+    lfo.frequency.value=13; lg.gain.value=16;
+    lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.14,t+.04);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.42);
+    o.connect(lp).connect(g).connect(c.destination);
+    o.start(t);lfo.start(t);o.stop(t+.46);lfo.stop(t+.46);
+  }catch(e){}
+}
+function sPurr(){
+  if(muted)return;
+  try{
+    const c=ctx(),t=c.currentTime;
+    const o=c.createOscillator(),g=c.createGain();
+    o.type='triangle'; o.frequency.value=52;
+    const lfo=c.createOscillator(),lg=c.createGain();
+    lfo.frequency.value=24; lg.gain.value=.045; lfo.connect(lg).connect(g.gain);
+    g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.055,t+.15);
+    g.gain.setValueAtTime(.055,t+.85); g.gain.linearRampToValueAtTime(.0001,t+1.15);
+    o.connect(g).connect(c.destination);
+    o.start(t);lfo.start(t);o.stop(t+1.2);lfo.stop(t+1.2);
+  }catch(e){}
+}
+const SND={meow:sMeow,heart:sHeart,sad:sSad,purr:sPurr,win:sWin,click:sClick};
+function playSnd(k){ if(SND[k])SND[k](); }
+document.getElementById('muteBtn').onclick=function(){
+  muted=!muted; this.textContent=muted?'🔇':'🔊'; if(!muted)sClick();
+};
+
+/* ================= KEDİ SVG ================= */
+const BLUE='#a9c6ea', CREAM='#ffd9a2', EAR='#ffb9cd';
+function catSVG(body){
+  const belly='#fff8f1';
+  return `<svg viewBox="0 0 220 210" class="cat">
+  <path class="tail" d="M168 150 C 216 148, 220 92, 188 76" fill="none" stroke="${body}" stroke-width="20" stroke-linecap="round"/>
+  <ellipse cx="108" cy="148" rx="64" ry="50" fill="${body}"/>
+  <ellipse cx="108" cy="158" rx="38" ry="28" fill="${belly}"/>
+  <path d="M66 70 L52 18 L98 46 Z" fill="${body}"/>
+  <path d="M150 70 L164 18 L118 46 Z" fill="${body}"/>
+  <path d="M69 61 L61 32 L87 48 Z" fill="${EAR}"/>
+  <path d="M147 61 L155 32 L129 48 Z" fill="${EAR}"/>
+  <circle cx="108" cy="88" r="50" fill="${body}"/>
+  <g class="eyes">
+    <g class="eye-open">
+      <circle cx="88" cy="88" r="7" fill="#4a3640"/><circle cx="128" cy="88" r="7" fill="#4a3640"/>
+      <circle cx="90.5" cy="85.5" r="2.4" fill="#fff"/><circle cx="130.5" cy="85.5" r="2.4" fill="#fff"/>
+    </g>
+    <g class="eye-happy">
+      <path d="M79 91 Q88 80 97 91" stroke="#4a3640" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M119 91 Q128 80 137 91" stroke="#4a3640" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="eye-sad">
+      <circle cx="88" cy="92" r="6" fill="#4a3640"/><circle cx="128" cy="92" r="6" fill="#4a3640"/>
+      <path d="M136 99 q5 10 -2 15" stroke="#9fd8ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+  </g>
+  <circle cx="70" cy="104" r="9" fill="#ffb3c9" opacity=".65"/>
+  <circle cx="146" cy="104" r="9" fill="#ffb3c9" opacity=".65"/>
+  <path d="M103 99 h10 l-5 7 z" fill="#ff9eb5"/>
+  <path d="M96 110 q6 7 12 0 q6 7 12 0" stroke="#4a3640" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g stroke="#8b7480" stroke-width="2" opacity=".5" stroke-linecap="round">
+    <path d="M58 96 L30 90"/><path d="M58 104 L32 110"/><path d="M158 96 L186 90"/><path d="M158 104 L184 110"/>
+  </g>
+  <ellipse cx="82" cy="192" rx="17" ry="11" fill="${body}"/>
+  <ellipse cx="134" cy="192" rx="17" ry="11" fill="${body}"/>
+  </svg>`;
+}
+function miniCat(color,extra){return `<div class="minicat ${extra||''}">${catSVG(color)}</div>`}
+function miniCatF(color,extra){return `<div class="minicat flip ${extra||''}">${catSVG(color)}</div>`}
+
+/* ================= DURUM & KAYIT ================= */
+const store={
+  get(){try{return JSON.parse(localStorage.getItem('patikaKalp')||'{}')}catch(e){return{}}},
+  set(v){try{localStorage.setItem('patikaKalp',JSON.stringify(v))}catch(e){}}
+};
+let meta=Object.assign({plays:0,me:'Mırmır',you:'Sapsım'},store.get());
+const S={bag:50,alan:50,me:meta.me,you:meta.you,history:[],scene:0};
+const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+const $=id=>document.getElementById(id);
+
+/* ================= PARTİKÜLLER ================= */
+const fxLayer=$('fx');
+setInterval(()=>{
+  if(document.hidden||fxLayer.childElementCount>42)return;
+  const s=document.createElement('span');s.className='p';
+  s.textContent=Math.random()<.6?'🐾':['💗','✨','💞','🌸'][Math.floor(Math.random()*4)];
+  s.style.left=Math.random()*100+'vw';
+  s.style.fontSize=(12+Math.random()*16)+'px';
+  s.style.animationDuration=(7+Math.random()*6)+'s';
+  fxLayer.appendChild(s);
+  s.addEventListener('animationend',()=>s.remove());
+},1100);
+function burst(x,y,emojis,n){
+  for(let i=0;i<(n||10);i++){
+    const s=document.createElement('span');s.className='b';
+    s.textContent=emojis[i%emojis.length];
+    const a=Math.random()*Math.PI*2,d=42+Math.random()*72;
+    s.style.setProperty('--dx',Math.cos(a)*d+'px');
+    s.style.setProperty('--dy',(Math.sin(a)*d-32)+'px');
+    s.style.left=x+'px';s.style.top=y+'px';
+    fxLayer.appendChild(s);setTimeout(()=>s.remove(),900);
+  }
+}
+function burstAt(el,emojis,n){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,emojis,n);}
+
+/* kedi sevme */
+document.addEventListener('click',e=>{
+  const w=e.target.closest('.pettable');
+  if(w){sPurr();burstAt(w,['💗','✨','💖'],8);w.classList.remove('squish');void w.offsetWidth;w.classList.add('squish');}
+});
+
+/* daktilo */
+function typeText(el,text,speed){
+  return new Promise(res=>{
+    let done=false,i=0;el.textContent='';
+    const fin=()=>{if(done)return;done=true;el.textContent=text;el.onclick=null;clearInterval(t);res();};
+    el.onclick=fin;
+    const t=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length)fin();},speed||20);
+  });
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on');window.scrollTo({top:0});
+}
+
+/* ================= HİKAYE PERDELERİ ================= */
+function stageSchool(){return `<div class="stage story">
+  <span class="sun">🌞</span>
+  <div class="bld"><div class="sign">75</div><div class="wins"></div></div>
+  <div class="catrow">${miniCat(BLUE,'b1')}${miniCatF(CREAM,'b2')}</div></div>`;}
+function stagePart(){return `<div class="stage story part">
+  <span class="gradcap">🎓</span>
+  <div class="pc left">${miniCat(BLUE)}</div><div class="pc right">${miniCatF(CREAM)}</div></div>`;}
+function stageMeet(){return `<div class="stage story">
+  <span class="bigheart">💗</span>
+  <div class="mc left">${miniCat(BLUE)}</div><div class="mc right">${miniCatF(CREAM)}</div></div>`;}
+function stageNight(){return `<div class="stage story night">
+  <span class="tw t1">✦</span><span class="tw t2">✦</span><span class="tw t3">✦</span>
+  <span class="moon">🌙</span>
+  <svg class="heartline" viewBox="0 0 400 250" preserveAspectRatio="none">
+    <path d="M60 150 Q200 40 340 150" fill="none" stroke="#ffb6cf" stroke-width="3" stroke-dasharray="6 8"/>
+    <text x="200" y="88" text-anchor="middle" font-size="24">💗</text>
+  </svg>
+  <div class="hill hl">${miniCat(BLUE)}</div>
+  <div class="hill hr">${miniCatF(CREAM)}</div></div>`;}
+const FRAMES=[
+  {stage:stageSchool,snd:'meow',text:'Yer: Adana. Okul: 75. İki genç kedi aynı bahçede koştururdu. Biri anlatmaya bayılırdı; cümleleri patilerinden taşardı. Diğeri rüzgarı severdi; özgür, hafif, biraz kaçamak...'},
+  {stage:stagePart,snd:'sad',text:'Lise bitti. Cübbeler havaya, patiler ayrı yollara... Herkes "yollar ayrıldı" sandı.'},
+  {stage:stageMeet,snd:'heart',text:'Ama bazı patikalar kalpten çizilir. Mezuniyetten sonra bir gün, o patikalar yeniden kesişti. Bu kez kalpler de yan yana.'},
+  {stage:stageNight,snd:'meow',text:'Şimdi arada kilometreler var: uzak mesafe. Ama aynı gökyüzü, aynı Adana sıcağı ve aynı büyük söz: "Bir gün dünyayı birlikte gezeceğiz." (Beş mini pati şakası da cebinizde. hdhdh)'}
+];
+let frame=0;
+function showFrame(i){
+  $('storyStage').innerHTML=FRAMES[i].stage;
+  $('btnStoryNext').textContent=(i===FRAMES.length-1)?'Nasıl Oynanır? 🐾':'Devam 🐾';
+  typeText($('storyText'),FRAMES[i].text);
+  playSnd(FRAMES[i].snd);
+}
+
+/* ================= SAHNELER ================= */
+const SCENES=[
+{
+  title:'1. Perde · Telefondaki Sessizlik 📱', short:'Sessizlik',
+  stage:{close:false,bYou:'…',mYou:'sad'},
+  setup:(me,you)=>`${you} bugün sessiz. Mesajlar kısa, cevaplar gecikmeli. İçindeki kedi konuşmak istiyor — sen cümle kurmayı seven kedisin. Ama belli ki onun patileri biraz durmak istiyor. Ne yaparsın?`,
+  choices:[
+    {t:'Bol bol anlat. Cümle üstüne cümle kur, sessizliği doldur.',fx:{b:+12,a:-14},mood:'mid',
+      r:(me,you)=>`Cümlelerin havada uçuşuyor... ama ${you}'un kuyruğu kabardı! Kötü niyet yok — kaçan kediler bazen nefes ister. Alan ölçüsü biraz söndü. 💨`},
+    {t:'"Ben buradayım aşkım. Hazır olunca anlat, ben dinlerim." yaz.',fx:{b:+15,a:+12},mood:'good',
+      r:(me,you)=>`Ve... kuyruk yavaşça çözüldü. Hem bağ kurdun hem alan açtın. Kaçan kedi bile mırıldadı: "iyi ki varsın." Tam ustalık! ✨`},
+    {t:'Kırıl. "Zaten hep böylesin." diye trip bulutunun altına otur.',fx:{b:-12,a:-6},mood:'bad',
+      r:()=>`İki kaçan kedi aynı anda gerildi. Sessizlik şimdi daha soğuk. Oysa bir cümle yeterdi... Neyse, patika devam ediyor. 🌧️`}
+  ]
+},
+{
+  title:'2. Perde · Kaçma Dürtüsü 💨', short:'Kaçış',
+  stage:{close:false,bMe:'😾💨',mMe:'sad'},
+  setup:(me,you)=>`Bu kez fırtına sende. Gün ağır geldi, kafan dolu, içinden kaçmak geçiyor — sessizce, kimseye haber vermeden. ${you} ekrandan "iyi misin?" yazıyor...`,
+  choices:[
+    {t:'Telefonu bırak, sessizce kaç. O da biraz merak etsin.',fx:{b:-15,a:+8},mood:'bad',
+      r:(me,you)=>`Kapı sessizce kapandı. ${you} şimdi tavanı izleyip "nereye gitti?" diyor. Kaçtın, evet — ama iz bırakmadan kaçmak, bekleyeni yorar.`},
+    {t:'Önce yaz: "Biraz nefes almam lazım. Ama döneceğim, söz."',fx:{b:+14,a:+14},mood:'good',
+      r:()=>`Sihirli cümle! Hem gittin hem elini bırakmadın. Döndüğünde seni kapıda mırıl mırıl bir kedi bulacak. İşte kaçan kedilerin süper gücü: dönüşü haber vermek. 🌟`},
+    {t:'Hiçbir şey yokmuş gibi davran; içindeki fırtınayı sakla.',fx:{b:-8,a:-8},mood:'bad',
+      r:()=>`En zor kaçış: olduğun yerde kaybolmak. Yüzün "iyiyim" diyor, kuyruğun fırtına. İkiniz de bunu hak etmiyorsunuz. 🌪️`}
+  ]
+},
+{
+  title:'3. Perde · Özgürlük Rüzgarı 🍃', short:'Rüzgar',
+  stage:{close:false,bYou:'🍃'},
+  setup:(me,you)=>`${you} bugün rüzgarı tek başına koklamak istiyor: kendi başına bir şeyler, belki arkadaşlar, belki sadece sessizlik. Özgürlüğüne düşkün kalbinin sesi bu. Sen?`,
+  choices:[
+    {t:'"Neden bensiz? Ben de geleyim!" diye hafifçe asıl.',fx:{b:-6,a:-14},mood:'bad',
+      r:(me,you)=>`Rüzgarı tutmaya çalıştın — ama rüzgar tutulmaz, avuçta serinlik bırakır. ${you} hafifçe bunaldı.`},
+    {t:'"Git ve tadını çıkar aşkım! Dönünce bana anlatırsın."',fx:{b:+12,a:+15},mood:'good',
+      r:(me,you)=>`Özgürlüğüne aşık olduğun kedi şimdi daha mutlu — çünkü onu OLDUĞU gibi seviyorsun. Dönüşte sana daha sıkı sarılacak, söz. 🍃`},
+    {t:'"Tamam ama her saat bir mesaj at, söz ver."',fx:{b:+4,a:-9},mood:'mid',
+      r:()=>`Sevgi dolu ama sıkı bir pazarlık. Kalbin güvence istiyor, haklısın — ama belki bir "dönünce yazacağım" da yeterdi.`}
+  ]
+},
+{
+  title:'4. Perde · Kelime Bahçesi 🌷', short:'Bahçe',
+  stage:{close:true,mYou:'good'},
+  setup:(me,you)=>`Bugün gökyüzü yumuşacık. İkiniz de mırıl mırıl moddasınız. Bazen büyük çözümler değil, küçük cümleler lazım. Sen de cümle kurmayı seven kedisin — haydi, bahçeye bir çiçek dik:`,
+  choices:[
+    {t:'"Seni seviyorum sevgilim." 💗',fx:{b:+12,a:0},mood:'good',
+      r:(me,you)=>`Üç kelime, koca bir bahçe. ${you}'un yanakları pembeleşti, kuyruğu kalp şeklinde kıvrıldı.`},
+    {t:'"İyi ki benimlesin." 🌟',fx:{b:+12,a:0},mood:'good',
+      r:(me,you)=>`${you} gülümsedi: "Sen de iyi ki varsın." Uzak mesafe bir anlığına kısaldı sanki.`},
+    {t:'"Sapsığım benim..." ☀️',fx:{b:+12,a:0},mood:'good',
+      r:(me,you)=>`${you} sahte bir kızgınlıkla patisini salladı ama içi eriyor. Bu kelime sizin şifreniz.`},
+    {t:'"Yanaklarını ısırırım senin!" 😼',fx:{b:+14,a:0},mood:'good',
+      r:(me,you)=>`${you} önce kaçtı, sonra güldü, sonra yanağını ekrana yapıştırdı. Isırma sesi: MVRÇ. Bu da bir iletişim biçimi. 😹`}
+  ]
+},
+{
+  title:'5. Perde · Hayal Haritası 🌍', short:'Hayal',
+  stage:{close:true,bYou:'5 mini pati?! hdhdh'},
+  setup:(me,you)=>`Gece oldu. Ekran açık, birlikte haritaya bakıyorsunuz: bir gün dünyayı gezeceksiniz. Parmaklarınız şehirlerin üstünde uçuşurken ${you} sırıtarak yazdı: "5 çocuğumuz olsun hdhdh" — cevabın?`,
+  choices:[
+    {t:'"Önce dünyayı gezelim aşkım! Beş mini pati sonra... hdhdh"',fx:{b:+12,a:+6},mood:'good',
+      r:()=>`İkiniz de güldünüz. Hayal büyük, sıra tatlı: önce dünya turu, sonra pati ordusu.`},
+    {t:'"Beş mi? Az söylemişsin, yediyi konuşalım."',fx:{b:+14,a:0},mood:'good',
+      r:(me,you)=>`Kahkaha krizi. ${you} "çılgın kedi" diye yazdı. Hayalleriniz aynı gökyüzü gibi: sınırı yok.`},
+    {t:'"5 çocuk ciddi konu, sonra konuşalım mı?"',fx:{b:-10,a:0},mood:'mid',
+      r:()=>`Şaka küçük bir buluta takıldı. Oysa hayaller şakayla başlar... bir dahaki sefere sen de bir pati ekle üstüne.`}
+  ]
+}
+];
+
+function setBubble(id,txt){
+  const el=$(id);
+  if(txt){el.textContent=txt;el.classList.add('show');}
+  else el.classList.remove('show');
+}
+function setMood(id,m){
+  const el=$(id);el.classList.remove('m-good','m-bad');
+  if(m)el.classList.add(m);
+}
+function stageCfg(cfg){
+  const st=$('sceneStage');
+  st.classList.remove('close','far','mid');
+  st.classList.add(cfg.close?'close':'far');
+  setBubble('bubMe',cfg.bMe);setBubble('bubYou',cfg.bYou);
+  setMood('wrapMe',cfg.mMe==='good'?'m-good':cfg.mMe==='sad'?'m-bad':'');
+  setMood('wrapYou',cfg.mYou==='good'?'m-good':cfg.mYou==='sad'?'m-bad':'');
+}
+function renderMeters(){
+  $('fillBag').style.width=S.bag+'%';$('valBag').textContent=S.bag;
+  $('fillAlan').style.width=S.alan+'%';$('valAlan').textContent=S.alan;
+}
+function floatDelta(meterId,txt,good){
+  const host=$(meterId==='bag'?'mBag':'mAlan');
+  const d=document.createElement('span');d.className='fdelta';
+  d.textContent=txt;d.style.color=good?'#e56a95':'#8fa6c9';
+  host.appendChild(d);setTimeout(()=>d.remove(),1100);
+}
+function applyFx(fx){
+  S.bag=clamp(S.bag+(fx.b||0));S.alan=clamp(S.alan+(fx.a||0));
+  renderMeters();
+  if(fx.b)floatDelta('bag',(fx.b>0?'+':'')+fx.b+' 💞',fx.b>0);
+  if(fx.a)floatDelta('alan',(fx.a>0?'+':'')+fx.a+' 🌙',fx.a>0);
+}
+function loadScene(i){
+  S.scene=i;
+  const sc=SCENES[i];
+  $('sceneTitle').textContent=sc.title;
+  stageCfg(sc.stage);
+  $('reaction').classList.add('hidden');
+  $('btnNext').classList.add('hidden');
+  const ch=$('choices');ch.innerHTML='';ch.classList.remove('hidden');
+  sc.choices.forEach((c,j)=>{
+    const b=document.createElement('button');b.className='choice';
+    b.innerHTML=`<span class="cemo">🐾</span>${c.t}`;
+    b.onclick=()=>pick(i,j,b);ch.appendChild(b);
+  });
+  typeText($('sceneText'),sc.setup(S.me,S.you),16);
+  sWhoosh();
+}
+function pick(i,j,btn){
+  const sc=SCENES[i],c=sc.choices[j];
+  document.querySelectorAll('#choices .choice').forEach(b=>b.disabled=true);
+  btn.style.borderColor='#ff8fb2';btn.style.background='#fff0f6';
+  S.history.push({k:sc.short,t:c.t,m:c.mood});
+  applyFx(c.fx);
+  if(c.mood==='good'){setMood('wrapMe','m-good');setMood('wrapYou','m-good');setBubble('bubYou','💗');sHeart();burstAt($('sceneStage'),['💗','💞','✨'],12);}
+  else if(c.mood==='bad'){setMood('wrapMe','m-bad');setMood('wrapYou','m-bad');setBubble('bubYou','💧');sSad();}
+  else{setBubble('bubMe','🐾');sMeow();}
+  $('reaction').innerHTML=`<div class="rlabel">🐾 Patili Anlatıcı</div><p>${c.r(S.me,S.you)}</p>`;
+  $('reaction').classList.remove('hidden');
+  $('choices').classList.add('hidden');
+  const last=i===SCENES.length-1;
+  $('btnNext').textContent=last?'Sonucu Gör ✨':'Devam 🐾';
+  $('btnNext').classList.remove('hidden');
+  $('btnNext').onclick=()=>{sClick();if(last)showEnding();else loadScene(i+1);};
+  setTimeout(()=>$('reaction').scrollIntoView({behavior:'smooth',block:'center'}),250);
+}
+
+/* ================= SONLAR ================= */
+function getEnding(){
+  if(S.bag<40&&S.alan<40)return 'storm';
+  if(S.bag>=60&&S.alan>=60)return 'balance';
+  return S.bag<S.alan?'bond':'space';
+}
+function endStageHTML(kind){
+  if(kind==='balance')return `
+    <span class="finprops">🌍</span>
+    <div class="catwrap m-good pettable">${catSVG(BLUE)}</div>
+    <div class="catwrap flip m-good pettable">${catSVG(CREAM)}</div>
+    <div class="pawtrail">🐾 🐾 🐾 🐾 🐾</div>`;
+  if(kind==='bond')return `
+    <div class="catwrap pettable m-bad">${catSVG(BLUE)}</div>
+    <div class="catwrap flip pettable m-bad" style="margin-left:80px">${catSVG(CREAM)}</div>`;
+  if(kind==='space')return `
+    <span class="finprops">🌙</span>
+    <div class="catwrap pettable">${catSVG(BLUE)}</div>
+    <div class="catwrap flip pettable" style="margin-left:56px">${catSVG(CREAM)}</div>`;
+  return `
+    <span class="rainbow">🌈</span>
+    <div class="catwrap pettable m-bad">${catSVG(BLUE)}</div>
+    <div class="catwrap flip pettable m-bad" style="margin-left:70px">${catSVG(CREAM)}</div>`;
+}
+const ENDS={
+  balance:{title:'İki Pati, Tek Patika 🌍💞',snd:'win',
+    text:(me,you)=>`İkiniz de kaçmayı bilen kedilersiniz... ama bu patikada asıl ustalığı gösterdiniz: kaçarken "döneceğim" demek, severken "nefes al" diyebilmek. Bağ kurdunuz, alan açtınız — ikisini birden, ikisi de kararınca. Adana'dan dünyaya uzanan bu yol sizin. Şehirler hazır, valiz hayali hazır, beş mini pati şakası cebinizde. ${me} ve ${you}: aynı gökyüzünün altında, aynı kalbin içinde.`,
+    quote:'"İyi ki benimlesin aşkım. Seninle hem özgürüm, hem evdeyim. Seni seviyorum sevgilim."',
+    task:'🐾 Görev: birlikte hayal listesine yeni bir şehir ekleyin.'},
+  bond:{title:'Biraz Daha Cümle Lazım 💌',snd:'heart',
+    text:(me,you)=>`Kaçan kediler bazen fazla kaçar; sessizlik güvenli gelir ama sevildiğini duymayan kalp yavaşça küser. Bu turda bağ ölçüsü biraz boş kaldı. Neyse ki sen cümle kurmayı seven kedisin — bugün o cümlelerden birkaçını gönder gitsin. Uzak mesafe, uzun cümlelerle kısalır. ${you} bekliyor; mırıl mırıl, patisi telefonda.`,
+    quote:'"Seni seviyorum sevgilim. Sessiz kaldığımda bile. İyi ki benimlesin — hep."',
+    task:'🐾 Görev: ona şimdi bir sesli mesaj at, sadece "seni seviyorum" de.'},
+  space:{title:'Biraz Daha Nefes Lazım 🌙',snd:'heart',
+    text:(me,you)=>`Sevgin büyük, cümlelerin bol — ama bazen sevdiğin kedi rüzgarı tek başına koklamak ister. Bu uzaklaşmak değil; özgürlüğüne düşkün kalbinin sana güvenmesi demek. Alan tanıdığında, sana dönüşü daha sıkı bir sarılma olur. ${you} dönüyor zaten — hep döndü, hep döner.`,
+    quote:'"Aşkım, alan tanıdığın için teşekkürler. Döndüğümde tam yanındayım — sapsırım sana."',
+    task:'🐾 Görev: bu akşam ona bir boşluk bırak — ama tek cümleyle: "buradayım."'},
+  storm:{title:'Fırtına Sonrası 🌦️🌈',snd:'heart',
+    text:()=>`İki kaçan kedi de bu turda çok yoruldu. Olsun. Adana yağmuru gibi: birden gelir, birden geçer; geriye ıslak, parlak, taze bir dünya bırakır. Önemli olan yeniden başlamak — daha yumuşak, daha mırıl mırıl. Patika sizi bekliyor.`,
+    quote:'"Kavga etsek de, kaçsak da dönüşümüz hep birbirimize. Biz 75\'in bahçesinde başladık; dünyayı gezip tamamlayacağız."',
+    task:'🐾 Görev: birbirinize en komik anınızı yazın. Gülüşle başlayın.'}
+};
+function showEnding(){
+  const kind=getEnding(),E=ENDS[kind];
+  showScreen('scr-end');
+  $('endStage').innerHTML=endStageHTML(kind);
+  $('endTitle').textContent=E.title;
+  typeText($('endText'),E.text(S.me,S.you),14);
+  $('endQuote').textContent=E.quote;
+  $('endTask').textContent=E.task;
+  $('endRecap').innerHTML=S.history.map(h=>{
+    const e=h.m==='good'?'💗':h.m==='bad'?'🌧️':'🐾';
+    return `<li>${e} <b>${h.k}:</b> "${h.t}"</li>`;
+  }).join('');
+  playSnd(E.snd);
+  if(kind==='balance')setTimeout(()=>burstAt($('endStage'),['💗','✨','🌍','🐾'],16),450);
+}
+
+/* ================= İHTİYAÇ EKRANI ================= */
+const NEEDS=[
+  {icon:'🤗',label:'Sarıl bana',snd:'purr',hug:true,
+    msg:me=>`Gel buraya ${me}... Kollarım kilometre tanımasa da kelimelerim sarılsın: Seni seviyorum sevgilim. İyi ki benimlesin. Şu an, tam şu an, sımsıkı.`},
+  {icon:'💬',label:'Güzel cümleler duymak istiyorum',snd:'heart',
+    msg:me=>`Sapsığım benim... Sen cümle kurmayı seversin ya, al sana cümlelerin en güzeli: benim en güzel cümlem sensin. Yanaklarını ısırırım. 😽`},
+  {icon:'🌙',label:'Biraz alana ihtiyacım var',snd:'meow',
+    msg:()=>`Tamam aşkım. Git, nefes al, rüzgarı kokla. Ama şunu cebine koy: döndüğünde buradayım. Biz kaçarken bile birbirine dönen kedileriz. 🌙💗`},
+  {icon:'😹',label:'Güldür beni',snd:'meow',
+    msg:()=>`Plan şu: önce dünyayı geziyoruz. Sonra 5 çocuk... hdnhhdg tamam tamam, önce bir çay koyalım. Seni seviyorum sapsığım!`},
+  {icon:'🕊️',label:'Barışalım',snd:'purr',hug:true,
+    msg:()=>`İki inatçı kedi de aslında aynı şeyi istiyordu: sevilmek. Özür dilerim aşkım. Gel yanak yanağa verelim — ısırılacak yanak çok. 🕊️💗`}
+];
+let chosenNeed=null;
+function showNeed(){
+  showScreen('scr-need');
+  $('needStage').classList.remove('close');
+  $('needAnswer').classList.add('hidden');
+  $('afterNeed').classList.add('hidden');
+  $('needMsg').textContent='';
+  $('noteBox').value='';
+  const nb=$('needBtns');nb.innerHTML='';nb.classList.remove('hidden');
+  NEEDS.forEach((n,k)=>{
+    const b=document.createElement('button');b.className='needbtn';
+    b.textContent=`${n.icon} ${n.label}`;
+    b.onclick=()=>pickNeed(k);nb.appendChild(b);
+  });
+  updateTags();sWhoosh();
+}
+function pickNeed(k){
+  chosenNeed=NEEDS[k];
+  $('needBtns').classList.add('hidden');
+  $('needAnswer').classList.remove('hidden');
+  $('needWho').textContent=`💬 ${S.you} diyor ki...`;
+  if(chosenNeed.hug)$('needStage').classList.add('close');
+  playSnd(chosenNeed.snd);
+  $('needMe').classList.add('m-good');$('needYou').classList.add('m-good');
+  setTimeout(()=>$('bubNeed').classList.add('show'),600);
+  typeText($('needMsg'),chosenNeed.msg(S.me),18).then(()=>{
+    sPurr();burstAt($('needStage'),['💗','✨','🐾'],12);
+    $('afterNeed').classList.remove('hidden');
+  });
+  meta.last=chosenNeed.label;store.set(meta);
+}
+$('btnCopy').onclick=async()=>{
+  const note=$('noteBox').value.trim();
+  const txt=`🐾 PATİKA KALP 🐾\n${S.me}'in kedisinden ${S.you}'un kedisine:\n\nŞu an ihtiyacım olan: ${chosenNeed.icon} ${chosenNeed.label}\n\n"${chosenNeed.msg(S.me)}"${note?('\n\nNotum: '+note):''}\n\nSeni seviyorum sevgilim. İyi ki benimlesin. 💗`;
+  try{await navigator.clipboard.writeText(txt);}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+  }
+  $('btnCopy').textContent='Kopyalandı! 💌';sHeart();
+  setTimeout(()=>$('btnCopy').textContent='Mesajı Kopyala 💌',2200);
+};
+$('btnAgain').onclick=()=>{
+  S.bag=50;S.alan=50;S.history=[];frame=0;
+  $('nameMe').value=S.me;$('nameYou').value=S.you;
+  updatePlays();showScreen('scr-title');sClick();
+};
+
+/* ================= BAŞLANGIÇ ================= */
+function updateTags(){
+  $('tagMe').textContent=S.me;$('tagYou').textContent=S.you;
+  $('tagMe2').textContent=S.me;$('tagYou2').textContent=S.you;
+}
+function updatePlays(){
+  $('playsLine').textContent=meta.plays>0?`💞 Bu patikayı ${meta.plays} kez arşınladınız.`:'';
+}
+$('titleCatMe').innerHTML=catSVG(BLUE);
+$('titleCatYou').innerHTML=catSVG(CREAM);
+$('catMe').innerHTML=catSVG(BLUE);
+$('catYou').innerHTML=catSVG(CREAM);
+$('needCatMe').innerHTML=catSVG(BLUE);
+$('needCatYou').innerHTML=catSVG(CREAM);
+$('nameMe').value=meta.me;$('nameYou').value=meta.you;
+updatePlays();renderMeters();
+
+$('btnStart').onclick=()=>{
+  ctx();
+  S.me=$('nameMe').value.trim()||'Mırmır';
+  S.you=$('nameYou').value.trim()||'Sapsım';
+  meta.me=S.me;meta.you=S.you;meta.plays++;store.set(meta);
+  updateTags();updatePlays();sHeart();
+  frame=0;showScreen('scr-story');showFrame(0);
+};
+$('btnStoryNext').onclick=()=>{
+  sClick();frame++;
+  if(frame>=FRAMES.length){showScreen('scr-rules');sWhoosh();}
+  else showFrame(frame);
+};
+$('btnRulesGo').onclick=()=>{
+  S.bag=50;S.alan=50;renderMeters();
+  showScreen('scr-game');loadScene(0);sClick();
+};
+$('btnNeed').onclick=showNeed;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&$('scr-title').classList.contains('on'))$('btnStart').click();
+});
+</script>
+</body>
+</html>
